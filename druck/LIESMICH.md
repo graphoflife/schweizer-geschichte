@@ -95,10 +95,8 @@ Seiten nur noch als PDF drucken. Die Gestaltung steht in `druck.css`.
   Zeittafel (als eigener Kasten) und Quellen; die letzte Seite wird in der Höhe ausgeglichen. Blieben dort nur ein
   paar Zeilen, wird die vorletzte Seite etwas enger gesetzt.
 - **Aquarell:** eines pro Doppelseite, über den Bund hinweg (gehören die beiden Seiten zu verschiedenen Kapiteln,
-  eines pro Seite). Die Bilder werden vorab aufgehellt und weich hochgerechnet (`docs/druck/aq/`), der weich
-  auslaufende Rand ist eine PNG-Maske – Chrome würde CSS-Filter und die SVG-Maske der Website sonst als riesige
-  Pixelbilder ablegen. Die Aquarell-Ebene ragt rundum über die Seite hinaus, damit ihre Kante (die manche
-  PDF-Betrachter als feine Linie zeigen) im Beschnitt liegt.
+  eines pro Seite). Die Bilder werden vorab aufgehellt und weich hochgerechnet (`docs/druck/aq/`), der Pinselrand
+  ist eine PNG-Maske – Chrome würde CSS-Filter und die SVG-Maske der Website sonst als riesige Pixelbilder ablegen.
 - **Zahlenstrahl:** am Aussenrand jeder rechten Seite, immer gleich: neun gleich lange Abschnitte, einer pro Teil
   des Buches (58 v. Chr., 1032, 1393, 1519, 1648, 1798, 1848, 1914, 1945, heute), jeder in der Farbe des Teils.
   Die Marke zeigt die Jahre des Kapitels, in der Zeitleiste die Jahre der Einträge auf der Seite.

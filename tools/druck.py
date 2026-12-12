@@ -66,8 +66,7 @@ TRENNMUSTER = [Path.home() / ".config" / p / "hyphen-data" for p in ("google-chr
 # ------------------------------------------------------------ Aquarelle ---
 # Auf der Website hellt ein CSS-Filter die Aquarelle auf, und eine SVG-Maske mit Turbulenz-Filter franst
 # die Ränder aus. Chrome würde beides im PDF als riesige Pixelbilder ablegen (hundertfache Dateigrösse).
-# Für den Druck wird die Farbanpassung deshalb vorab in die Bilder gerechnet und die Maske als PNG erzeugt,
-# mit glatt auslaufendem Rand statt ausgefranst.
+# Für den Druck wird die Farbanpassung deshalb vorab in die Bilder gerechnet und die Maske als PNG erzeugt.
 
 AQ_BREITE = 2600   # Ein Aquarell läuft über eine ganze Doppelseite (392 mm): weich hochgerechnet, damit im Druck
                    # keine Pixel und JPEG-Kästchen der Web-Bilder sichtbar werden
@@ -88,13 +87,18 @@ def bereite_aquarelle():
 
 
 def pinselmaske(n=1000):
-    """Rechteck mit weich und gleichmässig auslaufenden Rändern (Alphakanal), über die Ebene gestreckt."""
-    def weich(t):                                                # 0 am Rand, steigt sanft (smootherstep) auf 1
-        t = np.clip((t - .015) / .14, 0, 1)
-        return t * t * t * (t * (6 * t - 15) + 10)
+    """Rechteck mit wie gemalt ausgefransten, weichen Rändern (Alphakanal), über die Ebene gestreckt."""
+    rng = np.random.default_rng(11)
+    rauschen = np.zeros((n, n))
+    for radius, gewicht in ((40, 1.0), (14, .45), (5, .2)):
+        feld = Image.fromarray(rng.integers(0, 256, (n, n), dtype=np.uint8)).filter(ImageFilter.GaussianBlur(radius))
+        feld = np.asarray(feld, dtype=float)
+        rauschen += gewicht * (feld - feld.mean()) / (feld.std() or 1)
+    rauschen /= np.abs(rauschen).max()
     y, x = np.mgrid[0:n, 0:n] / (n - 1)
-    alpha = weich(np.minimum(x, 1 - x)) * weich(np.minimum(y, 1 - y))   # Produkt: Ecken runden sich weich ab
-    maske = Image.fromarray(np.round(alpha * 255).astype(np.uint8))
+    rand = np.minimum.reduce([x, 1 - x, y, 1 - y])            # 0 am Rand, 0.5 in der Mitte
+    alpha = np.clip((rand - .075 + .05 * rauschen) / .07, 0, 1)
+    maske = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))
     bild = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     bild.putalpha(maske)
     bild.save(PINSEL, optimize=True)
