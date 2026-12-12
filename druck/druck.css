@@ -35,16 +35,20 @@ body.druck { margin: 0; background: var(--papier); color: var(--tinte); font: 40
 .spalte > *, .satz > * { position: absolute; left: 0; width: 100%; margin: 0 !important; }
 
 /* Aquarell: eines pro Doppelseite (über den Bund hinweg) oder pro Seite; Ränder wie mit dem Pinsel gemalt */
+/* Die Ebene ragt rundum 25 mm über das Aquarell hinaus (leerer Innenabstand), damit ihr Rand ausserhalb der
+   Seite liegt: Chrome legt am Ebenenrand eine Aussparungsmaske an, die PDF-Betrachter als harte Linie zeigen. */
 .seite__aq {
-  position: absolute; top: 16mm; height: calc(51 * var(--raster) + 12mm); z-index: 0; pointer-events: none;
-  background: center / cover no-repeat;
+  --aq-rand: 25mm;
+  position: absolute; top: calc(16mm - var(--aq-rand)); height: calc(51 * var(--raster) + 12mm);
+  box-sizing: content-box; padding: var(--aq-rand); z-index: 0; pointer-events: none;
+  background: center / cover no-repeat content-box;
   opacity: var(--aq-deckkraft); mix-blend-mode: multiply;
-  -webkit-mask: url(../docs/druck/pinsel.png) center / 100% 100% no-repeat;
-  mask: url(../docs/druck/pinsel.png) center / 100% 100% no-repeat;
+  -webkit-mask: url(../docs/druck/pinsel.png) center / 100% 100% no-repeat content-box;
+  mask: url(../docs/druck/pinsel.png) center / 100% 100% no-repeat content-box;
 }
-.seite__aq--einzeln { left: 17mm; width: 182mm; }
-.seite__aq--links { left: 17mm; width: 392mm; }
-.seite__aq--rechts { left: -193mm; width: 392mm; }
+.seite__aq--einzeln { left: calc(17mm - var(--aq-rand)); width: 182mm; }
+.seite__aq--links { left: calc(17mm - var(--aq-rand)); width: 392mm; }
+.seite__aq--rechts { left: calc(-193mm - var(--aq-rand)); width: 392mm; }
 
 /* Nebengeschichten und Legenden: getöntes Papier wie eine eingelegte Tafel */
 .seite.art-neben, .seite.art-legende { background: color-mix(in srgb, var(--art) 6%, var(--papier)); }
